@@ -15,6 +15,14 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR
 
 const raw = readFileSync(entryPath);
 
+// Reject a UTF-8 BOM explicitly: TextDecoder strips it silently, so a
+// BOM-prefixed entry would pass validation yet be written back without
+// the BOM bytes, making output differ from input.
+if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) {
+  console.error("error: entry.txt must not start with a UTF-8 BOM");
+  process.exit(1);
+}
+
 // Validate UTF-8 (fatal decode rejects invalid sequences).
 let text: string;
 try {
